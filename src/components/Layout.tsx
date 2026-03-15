@@ -8,7 +8,7 @@ import {
   Repeat, Inbox, Bell, HeartPulse, CheckSquare, 
   ShieldAlert, ScrollText, LogOut, Moon, Sun, Palette,
   Check, Building2, Map as MapIcon, BellRing, MessageSquare,
-  ChevronDown, ChevronRight
+  ChevronDown, ChevronRight, Baby, Search
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -74,6 +74,7 @@ export function Layout({ children, activeTab, setActiveTab }: { children: React.
       title: 'Citizens',
       items: [
         { id: 'data', icon: FolderOpen, label: t('sd_db'), roles: ['superadmin', 'admin', 'viewer'] },
+        { id: 'population', icon: Search, label: t('sd_pop') || 'Population Search', roles: ['superadmin', 'admin', 'viewer'] },
         { id: 'form', icon: UserPlus, label: t('sd_reg'), roles: ['superadmin', 'admin'] },
         { id: 'isibo', icon: Building2, label: t('sd_isi') || 'Isibo Directory', roles: ['superadmin', 'admin', 'viewer'] },
         { id: 'transfer', icon: Repeat, label: t('sd_trf') || 'Transfer Citizen', roles: ['superadmin'] },
@@ -90,6 +91,7 @@ export function Layout({ children, activeTab, setActiveTab }: { children: React.
       title: 'Administration',
       items: [
         { id: 'inbox', icon: Inbox, label: t('sd_inbox'), roles: ['superadmin', 'admin'] },
+        { id: 'notices', icon: Bell, label: t('sd_ntc') || 'Staff Notices', roles: ['superadmin', 'admin'] },
         { id: 'manage-admins', icon: ShieldAlert, label: t('sd_adm') || 'Manage Admins', roles: ['superadmin'], color: 'text-amber-500' },
         { id: 'logs', icon: ScrollText, label: t('sd_log'), roles: ['superadmin', 'admin'] },
       ]

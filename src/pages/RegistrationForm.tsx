@@ -9,15 +9,36 @@ export function RegistrationForm() {
   const { activeCell } = useCell();
   const [isibos, setIsibos] = useState<any[]>([]);
   const [formData, setFormData] = useState({
-    firstName: '', lastName: '', middleName: '', dob: '', nationalId: '', phone: '', isibo: '', housingType: 'Homeowner', marital: 'Single',
+    firstName: '', lastName: '', middleName: '', dob: '', gender: '', nationalId: '', phone: '', isibo: '', housingType: 'Homeowner', marital: 'Single',
     llName: '', llGender: '', llId: '', llPhone: '',
-    spName: '', spGender: '', spId: '',
-    chName: '', chGender: '', chId: '',
+    spName: '', spGender: '', spId: '', spPhone: '', spDob: '',
+    children: [] as { name: string, gender: string, dob: string, livesWithParent: boolean, currentLocation?: string, nationalId?: string, phone?: string }[],
     photoUrl: '',
     hasCertificate: false,
     certificateNumber: '',
     registeredAt: new Date().toISOString().split('T')[0]
   });
+
+  const addChild = () => {
+    setFormData({
+      ...formData,
+      children: [...formData.children, { name: '', gender: '', dob: '', livesWithParent: true }]
+    });
+  };
+
+  const removeChild = (index: number) => {
+    const newChildren = [...formData.children];
+    newChildren.splice(index, 1);
+    setFormData({ ...formData, children: newChildren });
+  };
+
+  const updateChild = (index: number, field: string, value: any) => {
+    const newChildren = [...formData.children];
+    newChildren[index] = { ...newChildren[index], [field]: value };
+    setFormData({ ...formData, children: newChildren });
+  };
+
+  const [citizensCount, setCitizensCount] = useState(0);
 
   useEffect(() => {
     const unsub = onSnapshot(collection(activeCell.db, 'isibos'), (snapshot) => {
@@ -28,8 +49,23 @@ export function RegistrationForm() {
     return () => unsub();
   }, [activeCell.db]);
 
+  useEffect(() => {
+    const unsub = onSnapshot(collection(activeCell.db, 'citizens'), (snapshot) => {
+      setCitizensCount(snapshot.size);
+    });
+    return () => unsub();
+  }, [activeCell.db]);
+
+  useEffect(() => {
+    if (formData.hasCertificate && !formData.certificateNumber) {
+      const nextNum = (citizensCount + 1).toString().padStart(3, '0');
+      setFormData(prev => ({ ...prev, certificateNumber: `IJ${nextNum}` }));
+    }
+  }, [formData.hasCertificate, citizensCount]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('Submitting citizen data:', formData);
     try {
       await addDoc(collection(activeCell.db, 'citizens'), {
         ...formData,
@@ -40,10 +76,10 @@ export function RegistrationForm() {
       });
       alert('Citizen registered successfully!');
       setFormData({ 
-        firstName: '', lastName: '', middleName: '', dob: '', nationalId: '', phone: '', isibo: '', housingType: 'Homeowner', marital: 'Single',
+        firstName: '', lastName: '', middleName: '', dob: '', gender: '', nationalId: '', phone: '', isibo: '', housingType: 'Homeowner', marital: 'Single',
         llName: '', llGender: '', llId: '', llPhone: '',
-        spName: '', spGender: '', spId: '',
-        chName: '', chGender: '', chId: '',
+        spName: '', spGender: '', spId: '', spPhone: '', spDob: '',
+        children: [],
         photoUrl: '',
         hasCertificate: false,
         certificateNumber: '',
@@ -74,6 +110,14 @@ export function RegistrationForm() {
         <div>
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_dob')}</label>
           <input required type="date" className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 dark:bg-slate-800 dark:text-white" value={formData.dob} onChange={e => setFormData({...formData, dob: e.target.value})} />
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_gen')}</label>
+          <select required className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-800 dark:text-white" value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})}>
+            <option value="">{t('opt_sel')}</option>
+            <option value="Male">{t('opt_male')}</option>
+            <option value="Female">{t('opt_female')}</option>
+          </select>
         </div>
         <div>
           <label className="block text-xs font-bold text-blue-500 dark:text-blue-400 uppercase mb-2">{t('lbl_nid')}</label>
@@ -178,29 +222,93 @@ export function RegistrationForm() {
                 </select>
               </div>
               <div>
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_dob')}</label>
+                <input type="date" className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-800 dark:text-white" value={formData.spDob} onChange={e => setFormData({...formData, spDob: e.target.value})} />
+              </div>
+              <div>
                 <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_nid')}</label>
                 <input type="text" maxLength={16} className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-800 dark:text-white" value={formData.spId} onChange={e => setFormData({...formData, spId: e.target.value})} />
               </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_phn')}</label>
+                <input type="text" maxLength={10} className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-800 dark:text-white" value={formData.spPhone} onChange={e => setFormData({...formData, spPhone: e.target.value})} />
+              </div>
             </div>
 
-            <h4 className="text-blue-500 dark:text-blue-400 text-sm font-bold mb-2">{t('fam_ch')}</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_fnm')}</label>
-                <input type="text" className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-800 dark:text-white" value={formData.chName} onChange={e => setFormData({...formData, chName: e.target.value})} />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_gen')}</label>
-                <select className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-800 dark:text-white" value={formData.chGender} onChange={e => setFormData({...formData, chGender: e.target.value})}>
-                  <option value="">{t('opt_sel')}</option>
-                  <option value="Male">{t('opt_male')}</option>
-                  <option value="Female">{t('opt_female')}</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">{t('lbl_nid')}</label>
-                <input type="text" maxLength={16} className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-800 dark:text-white" value={formData.chId} onChange={e => setFormData({...formData, chId: e.target.value})} />
-              </div>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-blue-500 dark:text-blue-400 text-sm font-bold">{t('fam_ch')}</h4>
+              <button 
+                type="button" 
+                onClick={addChild}
+                className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-200 transition-colors"
+              >
+                + Add Another Child
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {formData.children.map((child, index) => (
+                <div key={index} className="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 relative group">
+                  <button 
+                    type="button" 
+                    onClick={() => removeChild(index)}
+                    className="absolute top-2 right-2 text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    Remove
+                  </button>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Name</label>
+                      <input type="text" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 dark:text-white" value={child.name} onChange={e => updateChild(index, 'name', e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gender</label>
+                      <select className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 dark:text-white" value={child.gender} onChange={e => updateChild(index, 'gender', e.target.value)}>
+                        <option value="">Select...</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">DOB</label>
+                      <input type="date" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 dark:text-white" value={child.dob} onChange={e => updateChild(index, 'dob', e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">ID (Optional)</label>
+                      <input type="text" maxLength={16} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 dark:text-white" value={child.nationalId} onChange={e => updateChild(index, 'nationalId', e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Phone (Optional)</label>
+                      <input type="text" maxLength={10} className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 dark:text-white" value={child.phone} onChange={e => updateChild(index, 'phone', e.target.value)} />
+                    </div>
+                    <div className="flex items-center gap-2 pt-4">
+                      <input 
+                        type="checkbox" 
+                        id={`livesWith-${index}`}
+                        className="w-4 h-4 rounded border-slate-300 text-blue-600"
+                        checked={child.livesWithParent} 
+                        onChange={e => updateChild(index, 'livesWithParent', e.target.checked)} 
+                      />
+                      <label htmlFor={`livesWith-${index}`} className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase">Lives with Parent?</label>
+                    </div>
+                    {!child.livesWithParent && (
+                      <div className="lg:col-span-2">
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Current Location / Status</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Studying in Kigali, Living in Rubavu..."
+                          className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 dark:text-white" 
+                          value={child.currentLocation || ''} 
+                          onChange={e => updateChild(index, 'currentLocation', e.target.value)} 
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {formData.children.length === 0 && (
+                <p className="text-xs text-slate-400 italic text-center py-4">No children added yet.</p>
+              )}
             </div>
           </div>
         )}

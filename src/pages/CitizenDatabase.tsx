@@ -4,7 +4,7 @@ import { handleFirestoreError, OperationType } from '../lib/firebase';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useCell } from '../context/CellContext';
-import { Trash2, FileText, Download, Eye, X, Printer, UserCircle, CheckSquare } from 'lucide-react';
+import { Trash2, FileText, Download, Eye, X, Printer, UserCircle, CheckSquare, Archive, RotateCcw } from 'lucide-react';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { generateCertificate, generateIDCard, exportToExcel } from '../utils/exportUtils';
 import { logAction } from '../utils/logUtils';
@@ -19,11 +19,13 @@ export function CitizenDatabase() {
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [viewCitizen, setViewCitizen] = useState<any | null>(null);
+  const [activeView, setActiveView] = useState<'active' | 'archived'>('active');
+  const [restoreId, setRestoreId] = useState<string | null>(null);
 
   useEffect(() => {
     const unsub = onSnapshot(collection(activeCell.db, 'citizens'), (snapshot) => {
       const allCitizens = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setCitizens(allCitizens.filter((c: any) => !c.isArchived));
+      setCitizens(allCitizens);
     }, (error) => {
       handleFirestoreError(error, OperationType.GET, 'citizens');
     });
@@ -44,13 +46,38 @@ export function CitizenDatabase() {
         await logAction(
           activeCell.db,
           user?.username || user?.email || 'Unknown',
-          'Delete Citizen',
+          'Archive Citizen',
           `Archived citizen: ${citizen?.firstName} ${citizen?.lastName} (${citizen?.nationalId})`
         );
       } catch (error: any) {
         handleFirestoreError(error, OperationType.UPDATE, path);
       } finally {
         setDeleteId(null);
+      }
+    }
+  };
+
+  const confirmRestore = async () => {
+    if (restoreId) {
+      const citizen = citizens.find(c => c.id === restoreId);
+      const path = `citizens/${restoreId}`;
+      try {
+        await updateDoc(doc(activeCell.db, 'citizens', restoreId), { 
+          isArchived: false,
+          restoredAt: new Date().toISOString(),
+          restoredBy: user?.email
+        });
+
+        await logAction(
+          activeCell.db,
+          user?.username || user?.email || 'Unknown',
+          'Restore Citizen',
+          `Restored citizen: ${citizen?.firstName} ${citizen?.lastName} (${citizen?.nationalId})`
+        );
+      } catch (error: any) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      } finally {
+        setRestoreId(null);
       }
     }
   };
@@ -108,9 +135,23 @@ export function CitizenDatabase() {
     doc.save('Citizen_Database.pdf');
   };
 
-  const filtered = citizens.filter(c => 
-    `${c.firstName || ''} ${c.lastName || ''} ${c.nationalId || ''}`.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = citizens.filter(c => {
+    const matchesSearch = `${c.firstName || ''} ${c.lastName || ''} ${c.nationalId || ''}`.toLowerCase().includes(search.toLowerCase());
+    const matchesView = activeView === 'active' ? !c.isArchived : c.isArchived;
+    return matchesSearch && matchesView;
+  });
+
+  const calculateAge = (dob: string) => {
+    if (!dob) return 'N/A';
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  };
 
   return (
     <div className="animate-in fade-in">
@@ -118,7 +159,20 @@ export function CitizenDatabase() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <div>
             <h3 className="text-xl font-bold text-slate-800 dark:text-white m-0">{t('sd_db')}</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Manage and view all registered citizens</p>
+            <div className="flex gap-4 mt-2">
+              <button 
+                onClick={() => setActiveView('active')}
+                className={`text-sm font-bold pb-1 border-b-2 transition-all ${activeView === 'active' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+              >
+                Active Citizens
+              </button>
+              <button 
+                onClick={() => setActiveView('archived')}
+                className={`text-sm font-bold pb-1 border-b-2 transition-all ${activeView === 'archived' ? 'border-rose-600 text-rose-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+              >
+                Archived Records
+              </button>
+            </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             <input 
@@ -214,9 +268,17 @@ export function CitizenDatabase() {
                         <Eye size={16}/>
                       </button>
                       {user?.role !== 'viewer' && (
-                        <button onClick={() => setDeleteId(c.id)} className="text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 p-2 rounded-lg transition-colors" title="Delete">
-                          <Trash2 size={16}/>
-                        </button>
+                        <>
+                          {activeView === 'active' ? (
+                            <button onClick={() => setDeleteId(c.id)} className="text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 p-2 rounded-lg transition-colors" title="Archive">
+                              <Archive size={16}/>
+                            </button>
+                          ) : (
+                            <button onClick={() => setRestoreId(c.id)} className="text-emerald-500 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 p-2 rounded-lg transition-colors" title="Restore">
+                              <RotateCcw size={16}/>
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </td>
@@ -233,8 +295,8 @@ export function CitizenDatabase() {
       {/* Citizen Details Modal (Special View) */}
       {viewCitizen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 animate-in zoom-in-95">
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-primary-50 dark:bg-primary-900/20">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-y-auto max-h-[90vh] border border-slate-200 dark:border-slate-800 animate-in zoom-in-95">
+            <div className="sticky top-0 z-10 p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-primary-50 dark:bg-primary-900/20 backdrop-blur-md">
               <div className="flex items-center gap-3">
                 <div className="bg-primary-100 dark:bg-primary-900/50 p-3 rounded-2xl text-primary-600 dark:text-primary-400">
                   <UserCircle size={32} />
@@ -308,6 +370,31 @@ export function CitizenDatabase() {
                 <DetailItem label="Insurance" value={viewCitizen.insurance} />
                 <DetailItem label="Certificate No" value={viewCitizen.certificateNumber} />
               </div>
+
+              {/* Children Section */}
+              {viewCitizen.children && viewCitizen.children.length > 0 && (
+                <div className="md:col-span-2 space-y-4 mt-4">
+                  <h4 className="text-sm font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">Children Information</h4>
+                  <div className="grid grid-cols-1 gap-3">
+                    {viewCitizen.children.map((child: any, idx: number) => (
+                      <div key={idx} className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                        <div>
+                          <p className="font-bold text-slate-800 dark:text-white">{child.name}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {child.gender} • {calculateAge(child.dob)} years old
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full ${child.livesWithParent ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-400'}`}>
+                            {child.livesWithParent ? 'Lives with Parent' : 'Lives Elsewhere'}
+                          </span>
+                          {child.nationalId && <p className="text-[10px] text-slate-400 mt-1 font-mono">{child.nationalId}</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="p-6 bg-slate-50 dark:bg-slate-800/50 flex flex-col gap-4 border-t border-slate-100 dark:border-slate-800">
@@ -349,10 +436,18 @@ export function CitizenDatabase() {
 
       <ConfirmModal
         isOpen={!!deleteId}
-        title="Delete Citizen"
-        message="Are you sure you want to delete this citizen? This action cannot be undone."
+        title="Archive Citizen"
+        message="Are you sure you want to archive this citizen? They will be moved to the archive section."
         onConfirm={confirmDelete}
         onCancel={() => setDeleteId(null)}
+      />
+
+      <ConfirmModal
+        isOpen={!!restoreId}
+        title="Restore Citizen"
+        message="Are you sure you want to restore this citizen to the active database?"
+        onConfirm={confirmRestore}
+        onCancel={() => setRestoreId(null)}
       />
     </div>
   );

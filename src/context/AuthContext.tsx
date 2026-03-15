@@ -99,8 +99,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login error:", error);
+      if (error.code === 'auth/unauthorized-domain') {
+        throw new Error('This domain is not authorized for Firebase Authentication. Please add this URL to your Firebase Console "Authorized domains" list.');
+      }
+      if (error.code === 'auth/operation-not-allowed') {
+        throw new Error('This authentication method is not enabled in your Firebase Console. Please enable "Google" and "Anonymous" providers in the Authentication > Sign-in method tab.');
+      }
       throw error;
     }
   };
@@ -108,8 +114,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithEmail = async (email: string, password: string) => {
     try {
       await signInWithEmailAndPassword(auth, email, password);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Email login error:", error);
+      if (error.code === 'auth/operation-not-allowed') {
+        throw new Error('Email/Password authentication is not enabled in your Firebase Console.');
+      }
       throw error;
     }
   };
@@ -119,8 +128,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const cleanPassword = password.trim();
     
     try {
-      // 1. Try to find by UID first (already migrated)
-      // We don't have the UID yet, so we must find by username
+      // Sign in anonymously first to get a UID and be "authenticated" for Firestore rules
+      let cred;
+      try {
+        cred = await signInAnonymously(auth);
+      } catch (anonError: any) {
+        if (anonError.code === 'auth/operation-not-allowed') {
+          throw new Error('Anonymous authentication is not enabled in your Firebase Console. This is required for username-based login.');
+        }
+        throw anonError;
+      }
+      const uid = cred.user.uid;
+
       const adminsRef = collection(db, 'admins');
       const q = query(adminsRef, where('username', '==', cleanUsername));
       const querySnapshot = await getDocs(q);
@@ -133,10 +152,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const adminData = adminDoc.data();
           const oldId = adminDoc.id;
           
-          // Sign in anonymously to get a UID for Firestore rules
-          const cred = await signInAnonymously(auth);
-          const uid = cred.user.uid;
-
           // Migrate document to use UID as ID if it's not already
           // This allows rules to use exists(/admins/uid)
           if (oldId !== uid) {
@@ -172,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch (error) {
       console.error("Username login error:", error);
+      try { await signOut(auth); } catch (e) {} // Clean up anonymous session on failure
       throw error;
     }
   };

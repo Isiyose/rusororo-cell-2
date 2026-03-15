@@ -93,12 +93,14 @@ export function ManageAdmins() {
           <h2 className="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">{t('ma_t')}</h2>
           <p className="text-slate-500 dark:text-slate-400 mt-1">{t('ma_s')}</p>
         </div>
-        <button 
-          onClick={() => { setShowForm(!showForm); if(!showForm) generatePassword(); }} 
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-blue-600/20 transition-all active:scale-95 flex items-center gap-2"
-        >
-          {showForm ? t('btn_cnl') : <><UserPlus size={18} /> {t('btn_ad_ad')}</>}
-        </button>
+        {currentUser?.role === 'superadmin' && (
+          <button 
+            onClick={() => { setShowForm(!showForm); if(!showForm) generatePassword(); }} 
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-blue-600/20 transition-all active:scale-95 flex items-center gap-2"
+          >
+            {showForm ? t('btn_cnl') : <><UserPlus size={18} /> {t('btn_ad_ad')}</>}
+          </button>
+        )}
       </div>
 
       {showForm && (
@@ -171,7 +173,7 @@ export function ManageAdmins() {
                   </td>
                   <td className="p-5 text-slate-500 dark:text-slate-400 text-sm">{a.createdAt}</td>
                   <td className="p-5">
-                    {currentUser?.username !== a.username && (
+                    {currentUser?.role === 'superadmin' && currentUser?.username !== a.username && (
                       <button 
                         onClick={() => setDeleteId(a.id)} 
                         className="text-rose-500 dark:text-rose-400 font-bold text-sm hover:text-rose-700 dark:hover:text-rose-300 transition-colors flex items-center gap-1 opacity-0 group-hover:opacity-100"
@@ -194,6 +196,49 @@ export function ManageAdmins() {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteId(null)}
       />
+
+      {/* Help & Access Guide */}
+      <div className="mt-12 p-8 bg-blue-50 dark:bg-blue-900/20 rounded-3xl border border-blue-100 dark:border-blue-900/30">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 bg-blue-100 dark:bg-blue-800 rounded-2xl flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <Shield size={24} />
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">Access & Permissions Guide</h3>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mb-6">
+              The accounts created above are <strong>Application Admins</strong>. They can manage citizens, isibos, and notices within this app. 
+              If you need to grant someone access to the <strong>Firebase Console</strong> or <strong>Google Cloud</strong> (to manage the database or settings), follow these steps:
+            </p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                  <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-[10px]">1</div>
+                  Firebase Console Access
+                </h4>
+                <ul className="text-xs text-slate-500 dark:text-slate-400 space-y-2 list-disc pl-8">
+                  <li>Go to <strong>Project Settings</strong> (gear icon) in Firebase.</li>
+                  <li>Click on the <strong>Users and Permissions</strong> tab.</li>
+                  <li>Click <strong>Add Member</strong>.</li>
+                  <li>Enter their email and select a role (e.g., <em>Editor</em> or <em>Viewer</em>).</li>
+                </ul>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                  <div className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-[10px]">2</div>
+                  Google Cloud IAM
+                </h4>
+                <ul className="text-xs text-slate-500 dark:text-slate-400 space-y-2 list-disc pl-8">
+                  <li>Go to the <strong>IAM & Admin</strong> section in Google Cloud Console.</li>
+                  <li>Click <strong>Grant Access</strong> at the top.</li>
+                  <li>Add the email and assign the <strong>Firebase Admin</strong> or <strong>Owner</strong> role.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

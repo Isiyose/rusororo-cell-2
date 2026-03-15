@@ -164,10 +164,10 @@ export function Notices() {
                 {(user?.role === 'superadmin' || user?.role === 'admin') && (
                   <button 
                     onClick={() => setDeleteId(n.id)}
-                    className="text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 p-1.5 rounded-lg transition-colors"
+                    className="flex items-center gap-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 px-2 py-1 rounded-lg transition-colors font-bold text-xs"
                     title="Delete Notice"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={14} /> {t('btn_del') || 'Delete'}
                   </button>
                 )}
               </div>

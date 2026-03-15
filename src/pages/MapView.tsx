@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker, LayersControl, GeoJSON, useMap, useMapEvents } from 'react-leaflet';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { handleFirestoreError, OperationType } from '../lib/firebase';
 import { useCell } from '../context/CellContext';
 import { useLanguage } from '../context/LanguageContext';
+import { Search, Map as MapIcon, Layers, Info, Maximize, Minimize, Loader2, Navigation, Crosshair } from 'lucide-react';
 import L from 'leaflet';
 
 // Fix for default marker icons in Leaflet with React
@@ -23,17 +24,76 @@ let DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
+function MapController({ center, zoom }: { center: [number, number], zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, zoom);
+  }, [center, zoom, map]);
+  return null;
+}
+
+function MapEvents({ onMapClick }: { onMapClick: (lat: number, lng: number) => void }) {
+  useMapEvents({
+    click(e) {
+      onMapClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
+}
+
 export function MapView() {
   const { activeCell } = useCell();
   const { t } = useLanguage();
   const [isibos, setIsibos] = useState<any[]>([]);
   const [citizens, setCitizens] = useState<any[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [mapType, setMapType] = useState<'street' | 'satellite'>('street');
+  const [mapCenter, setMapCenter] = useState<[number, number]>([-1.9830, 30.0860]);
+  const [mapZoom, setMapZoom] = useState(15);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [clickedCoords, setClickedCoords] = useState<[number, number] | null>(null);
+
+  const handleLocateMe = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        setMapCenter([position.coords.latitude, position.coords.longitude]);
+        setMapZoom(18);
+      }, (error) => {
+        console.error("Error getting location", error);
+        alert("Could not get your location. Please ensure location services are enabled.");
+      });
+    } else {
+      alert("Geolocation is not supported by this browser.");
+    }
+  };
+
+  // Mock Village Boundary (Taba Village)
+  const villageBoundary: any = {
+    "type": "Feature",
+    "properties": { "name": "Taba Village" },
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [[
+        [30.0820, -1.9810],
+        [30.0900, -1.9810],
+        [30.0920, -1.9850],
+        [30.0880, -1.9880],
+        [30.0820, -1.9870],
+        [30.0800, -1.9840],
+        [30.0820, -1.9810]
+      ]]
+    }
+  };
 
   useEffect(() => {
+    setIsLoading(true);
     const unsubIsibos = onSnapshot(collection(activeCell.db, 'isibos'), (snapshot) => {
       setIsibos(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setIsLoading(false);
     }, (error) => {
       handleFirestoreError(error, OperationType.GET, 'isibos');
+      setIsLoading(false);
     });
     const unsubCitizens = onSnapshot(collection(activeCell.db, 'citizens'), (snapshot) => {
       setCitizens(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter((c: any) => !c.isArchived));
@@ -50,33 +110,118 @@ export function MapView() {
   const center: [number, number] = [-1.9830, 30.0860];
 
   return (
-    <div className="animate-in fade-in h-[calc(100vh-160px)] flex flex-col">
-      <div className="bg-gradient-to-r from-emerald-800 to-teal-700 p-6 rounded-3xl text-white mb-6 shadow-xl flex justify-between items-center">
+    <div className={`animate-in fade-in flex flex-col transition-all duration-300 ${isFullscreen ? 'fixed inset-0 z-[9999] bg-white dark:bg-slate-950 p-4' : 'h-[calc(100vh-160px)]'}`}>
+      <div className="bg-gradient-to-r from-emerald-800 to-teal-700 p-6 rounded-3xl text-white mb-6 shadow-xl flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold mb-1">{t('sd_map')}</h2>
-          <p className="text-white/80 text-sm">Visualize Isibos and population distribution across Taba Village (Nyanza Cell, Gatenga Sector).</p>
+          <p className="text-white/80 text-sm">Visualize Isibos and population distribution across Taba Village.</p>
         </div>
-        <div className="hidden md:flex gap-4">
-          <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
-            <span className="text-[10px] font-bold uppercase tracking-widest block opacity-70">Total Isibos</span>
-            <span className="text-xl font-black">{isibos.length}</span>
+        
+        <div className="flex flex-wrap gap-3 w-full md:w-auto">
+          <button 
+            onClick={handleLocateMe}
+            className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20 hover:bg-white/20 transition-all text-sm font-bold"
+            title="Find my location"
+          >
+            <Navigation size={18} />
+            <span className="hidden sm:inline">Locate Me</span>
+          </button>
+
+          <button 
+            onClick={() => setIsFullscreen(!isFullscreen)}
+            className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20 hover:bg-white/20 transition-all text-sm font-bold"
+          >
+            {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+            {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+          </button>
+
+          <div className="relative flex-grow md:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" size={16} />
+            <input 
+              type="text" 
+              placeholder="Search Isibo..." 
+              className="w-full pl-10 pr-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-white/30 placeholder:text-white/40"
+              value={searchTerm}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSearchTerm(val);
+                const found = isibos.find(i => i.name.toLowerCase() === val.toLowerCase());
+                if (found && found.lat && found.lng) {
+                  setMapCenter([Number(found.lat), Number(found.lng)]);
+                  setMapZoom(17);
+                }
+              }}
+            />
           </div>
-          <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
-            <span className="text-[10px] font-bold uppercase tracking-widest block opacity-70">Total Citizens</span>
-            <span className="text-xl font-black">{citizens.length}</span>
+          
+          <div className="hidden lg:flex gap-4">
+            <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
+              <span className="text-[10px] font-bold uppercase tracking-widest block opacity-70">Total Isibos</span>
+              <span className="text-xl font-black">{isibos.length}</span>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
+              <span className="text-[10px] font-bold uppercase tracking-widest block opacity-70">Total Citizens</span>
+              <span className="text-xl font-black">{citizens.length}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-grow flex gap-6 overflow-hidden">
+      <div className="flex-grow flex gap-6 overflow-hidden relative">
+        {isLoading && (
+          <div className="absolute inset-0 z-[2000] bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm flex items-center justify-center rounded-3xl">
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 className="w-10 h-10 text-emerald-600 animate-spin" />
+              <p className="text-sm font-bold text-emerald-800 dark:text-emerald-400">Loading Map Data...</p>
+            </div>
+          </div>
+        )}
         <div className="flex-grow rounded-3xl overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl z-0 relative">
-          <MapContainer center={center} zoom={14} style={{ height: '100%', width: '100%' }}>
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          <MapContainer center={mapCenter} zoom={mapZoom} style={{ height: '100%', width: '100%' }}>
+            <MapController center={mapCenter} zoom={mapZoom} />
+            <MapEvents onMapClick={(lat, lng) => setClickedCoords([lat, lng])} />
+            <LayersControl position="topright">
+              <LayersControl.BaseLayer checked name="Street View">
+                <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+              </LayersControl.BaseLayer>
+              <LayersControl.BaseLayer name="Satellite View">
+                <TileLayer
+                  attribution='&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+                  url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                />
+              </LayersControl.BaseLayer>
+            </LayersControl>
+
+            <GeoJSON 
+              data={villageBoundary} 
+              style={{ 
+                color: '#10b981', 
+                weight: 3, 
+                fillColor: '#10b981', 
+                fillOpacity: 0.05,
+                dashArray: '5, 10'
+              }} 
             />
             
-            {isibos.map(isibo => {
+            {clickedCoords && (
+              <Marker position={clickedCoords}>
+                <Popup>
+                  <div className="p-2">
+                    <p className="text-xs font-bold text-slate-500 uppercase mb-1">Clicked Coordinates</p>
+                    <code className="text-[10px] bg-slate-100 p-1 rounded block mb-2">
+                      Lat: {clickedCoords[0].toFixed(6)}<br/>
+                      Lng: {clickedCoords[1].toFixed(6)}
+                    </code>
+                    <p className="text-[10px] text-slate-400 italic">Use these to update Isibo locations for better accuracy.</p>
+                  </div>
+                </Popup>
+              </Marker>
+            )}
+
+            {isibos.filter(i => i.name.toLowerCase().includes(searchTerm.toLowerCase())).map(isibo => {
               const lat = Number(isibo.lat);
               const lng = Number(isibo.lng);
               

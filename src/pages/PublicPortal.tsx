@@ -13,7 +13,7 @@ export function PublicPortal() {
   
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
@@ -22,10 +22,10 @@ export function PublicPortal() {
   const handleGoogleLogin = async () => {
     try {
       setLoading(true);
-      setError(false);
+      setError(null);
       await login();
-    } catch (error) {
-      setError(true);
+    } catch (err: any) {
+      setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -35,7 +35,7 @@ export function PublicPortal() {
     e.preventDefault();
     try {
       setLoading(true);
-      setError(false);
+      setError(null);
       
       // Try email login first if it looks like an email
       if (username.includes('@')) {
@@ -43,8 +43,8 @@ export function PublicPortal() {
       } else {
         await loginWithUsername(username, password);
       }
-    } catch (error) {
-      setError(true);
+    } catch (err: any) {
+      setError(err.message || 'Invalid credentials or login failed.');
     } finally {
       setLoading(false);
     }
@@ -109,7 +109,7 @@ export function PublicPortal() {
             <h3>{t('login_sub')}</h3>
           </div>
           
-          {error && <p className="text-red-500 dark:text-red-400 text-sm mb-4 font-semibold text-center">Invalid credentials or login failed.</p>}
+          {error && <p className="text-red-500 dark:text-red-400 text-sm mb-4 font-semibold text-center bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-100 dark:border-red-900/50">{error}</p>}
           
           <form className="space-y-4 mb-8" onSubmit={handleLogin}>
             <div>

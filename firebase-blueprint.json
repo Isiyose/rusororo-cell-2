@@ -23,6 +23,26 @@
         "insurance": { "type": "string" },
         "hasCertificate": { "type": "boolean" },
         "certificateNumber": { "type": "string" },
+        "spName": { "type": "string" },
+        "spGender": { "type": "string" },
+        "spId": { "type": "string" },
+        "spPhone": { "type": "string" },
+        "spDob": { "type": "string", "format": "date" },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "gender": { "type": "string" },
+              "dob": { "type": "string", "format": "date" },
+              "livesWithParent": { "type": "boolean" },
+              "currentLocation": { "type": "string" },
+              "nationalId": { "type": "string" },
+              "phone": { "type": "string" }
+            }
+          }
+        },
         "photoUrl": { "type": "string" },
         "registrationDate": { "type": "string", "format": "date-time" }
       },

@@ -1,10 +1,10 @@
 {
-  "projectId": "project-408aab23-8479-4741-856",
-  "appId": "1:992516163628:web:e8c3ae9417b57062032989",
-  "apiKey": "AIzaSyDAwvd5dfglqz4aYjrC1EI9mmxibWzzt1M",
-  "authDomain": "project-408aab23-8479-4741-856.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-0cf4e0f3-3ca1-4153-962c-1d759fe33c5c",
-  "storageBucket": "project-408aab23-8479-4741-856.firebasestorage.app",
-  "messagingSenderId": "992516163628",
-  "measurementId": ""
+  "projectId": "taba-cell-portal-cf8ef",
+  "appId": "1:753052840903:web:1b93fd5c2962b230c05fe2",
+  "apiKey": "AIzaSyDclxjHfcdjjxAxNGCqXLM4XiNURIIGCDQ",
+  "authDomain": "taba-cell-portal-cf8ef.firebaseapp.com",
+  "storageBucket": "taba-cell-portal-cf8ef.firebasestorage.app",
+  "messagingSenderId": "753052840903",
+  "measurementId": "G-RM26PRRHKZ",
+  "firestoreDatabaseId": "(default)"
 }

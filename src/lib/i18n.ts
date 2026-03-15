@@ -9,7 +9,7 @@ export const translations: Record<string, Record<string, string>> = {
     sd_reg: "Register Citizen", sd_inbox: "Admin Inbox", sd_ins: "Health Insurance",
     sd_umu: "Umuganda Tracker", sd_log: "System Log", sd_out: "Log Out",
     sd_trf: "Transfer Citizen", sd_ntc: "Staff Notices", sd_adm: "Manage Admins",
-    sd_map: "Geospatial Map",
+    sd_map: "Geospatial Map", sd_pop: "Population Search",
     app_sub: "Manage operations for Rusororo Cell, Kicukiro District.",
     st_tc: "Total Citizens", st_ti: "Total Isibos", st_au: "Avg. Umuganda", st_hi: "Health Insured",
     ch_gr_t: "Citizen Growth Trend", ch_gr_s: "New registrations over the last 6 months",
@@ -78,7 +78,12 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Notices
     nt_t: "Staff Notices", nt_s: "Internal announcements and updates.",
-    nt_na: "New Announcement", nt_by: "By", nt_nn: "No notices posted yet."
+    nt_na: "New Announcement", nt_by: "By", nt_nn: "No notices posted yet.",
+    
+    // Population Search
+    pop_t: "Population Search", pop_s: "Search and filter residents by role and age.",
+    lbl_role: "Filter by Role", lbl_age_range: "Age Range",
+    opt_child: "Children", opt_husband: "Husband (Parent)", opt_wife: "Wife (Spouse)"
   },
   rw: {
     nav_login: "Kwinjira", nav_about: "Abo Turi Bo", nav_contact: "Twandikire",
@@ -90,7 +95,7 @@ export const translations: Record<string, Record<string, string>> = {
     sd_reg: "Kwandika", sd_inbox: "Ubutumwa", sd_ins: "Mituweli",
     sd_umu: "Umuganda", sd_log: "Amateka", sd_out: "Gusohoka",
     sd_trf: "Kwimura Umuturage", sd_ntc: "Amatangazo", sd_adm: "Cunga Abayobozi",
-    sd_map: "Ikarita y'Ubutaka",
+    sd_map: "Ikarita y'Ubutaka", sd_pop: "Shakisha Umuturage",
     app_sub: "Cunga Rusororo Cell.",
     st_tc: "Abaturage Bose", st_ti: "Amasibo Yose", st_au: "Impuzandengo y'Umuganda", st_hi: "Abafite Mituweli",
     ch_gr_t: "Ukwiyongera kw'abaturage", ch_gr_s: "Abaherutse kwiyandikisha mu mezi 6",
@@ -159,7 +164,12 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Notices
     nt_t: "Amatangazo y'Abakozi", nt_s: "Amakuru n'amatangazo y'imbere.",
-    nt_na: "Itangazo Rishya", nt_by: "Byanditswe na", nt_nn: "Nta matangazo arahari."
+    nt_na: "Itangazo Rishya", nt_by: "Byanditswe na", nt_nn: "Nta matangazo arahari.",
+    
+    // Population Search
+    pop_t: "Gushakisha Abaturage", pop_s: "Shakisha kandi uyungurure abaturage ukurikije imyaka n'inshingano.",
+    lbl_role: "Yungurura ku nshingano", lbl_age_range: "Icyiciro cy'imyaka",
+    opt_child: "Abana", opt_husband: "Umugabo", opt_wife: "Umugore"
   },
   fr: {
     nav_login: "Connexion", nav_about: "À propos", nav_contact: "Contact",
@@ -171,7 +181,7 @@ export const translations: Record<string, Record<string, string>> = {
     sd_reg: "Enregistrer", sd_inbox: "Boîte de réception", sd_ins: "Assurance Maladie",
     sd_umu: "Umuganda", sd_log: "Journal", sd_out: "Déconnexion",
     sd_trf: "Transférer un Citoyen", sd_ntc: "Avis au Personnel", sd_adm: "Gérer les Administrateurs",
-    sd_map: "Carte Géospatiale",
+    sd_map: "Carte Géospatiale", sd_pop: "Recherche de Population",
     app_sub: "Gérer Rusororo Cell.",
     st_tc: "Total Citoyens", st_ti: "Total Isibos", st_au: "Moy. Umuganda", st_hi: "Assurance Maladie",
     ch_gr_t: "Tendance de croissance", ch_gr_s: "Inscriptions (6 derniers mois)",
@@ -240,6 +250,11 @@ export const translations: Record<string, Record<string, string>> = {
     
     // Notices
     nt_t: "Avis au Personnel", nt_s: "Annonces et mises à jour internes.",
-    nt_na: "Nouvelle Annonce", nt_by: "Par", nt_nn: "Aucun avis publié."
+    nt_na: "Nouvelle Annonce", nt_by: "Par", nt_nn: "Aucun avis publié.",
+    
+    // Population Search
+    pop_t: "Recherche de Population", pop_s: "Recherchez et filtrez les résidents par rôle et par âge.",
+    lbl_role: "Filtrer par rôle", lbl_age_range: "Tranche d'âge",
+    opt_child: "Enfants", opt_husband: "Mari (Parent)", opt_wife: "Femme (Conjoint)"
   }
 };

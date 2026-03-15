@@ -166,10 +166,10 @@ export function AdminInbox() {
                   </a>
                   <button 
                     onClick={(e) => handleDeleteClick(selectedMessage.id, e)}
-                    className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-xl transition-all font-bold text-sm border border-rose-100 dark:border-rose-900/50"
                     title="Delete"
                   >
-                    <Trash2 size={20} />
+                    <Trash2 size={18} /> Delete Message
                   </button>
                 </div>
               </div>

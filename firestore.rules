@@ -137,15 +137,15 @@ service cloud.firestore {
     }
 
     match /admins/{adminId} {
-      allow read: if isViewer();
+      allow read: if isAuthenticated();
       // Allow superadmins to create/delete admins
-      // Also allow an anonymous user to create their own admin doc during migration
-      allow create: if (isAdmin() && isValidAdmin(request.resource.data)) || 
+      // Also allow an authenticated user to create their own admin doc during migration
+      allow create: if (isSuperAdmin() && isValidAdmin(request.resource.data)) || 
                     (isAuthenticated() && adminId == request.auth.uid);
-      allow update: if (isAdmin() && isValidAdmin(request.resource.data)) || 
+      allow update: if (isSuperAdmin() && isValidAdmin(request.resource.data)) || 
                     (isAuthenticated() && (adminId == request.auth.uid || resource.data.uid == ''));
-      // Allow deletion if admin or if it's an unclaimed admin doc (for migration)
-      allow delete: if isAdmin() || (isAuthenticated() && resource.data.uid == '');
+      // Allow deletion if superadmin or if it's an unclaimed admin doc (for migration)
+      allow delete: if isSuperAdmin() || (isAuthenticated() && resource.data.uid == '');
     }
 
     match /notices/{noticeId} {

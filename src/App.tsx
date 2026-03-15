@@ -18,6 +18,7 @@ import { SystemLogs } from './pages/SystemLogs';
 import { HealthInsurance } from './pages/HealthInsurance';
 import { MapView } from './pages/MapView';
 import { Communication } from './pages/Communication';
+import { PopulationSearch } from './pages/PopulationSearch';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 function MainApp() {
@@ -36,11 +37,13 @@ function MainApp() {
       {activeTab === 'isibo' && <IsiboDirectory />}
       {activeTab === 'umuganda' && <UmugandaTracker />}
       {activeTab === 'inbox' && <AdminInbox />}
+      {activeTab === 'notices' && <Notices />}
       {activeTab === 'manage-admins' && <ManageAdmins />}
       {activeTab === 'transfer' && <TransferCitizen />}
       {activeTab === 'logs' && <SystemLogs />}
       {activeTab === 'insurance' && <HealthInsurance />}
       {activeTab === 'map' && <MapView />}
+      {activeTab === 'population' && <PopulationSearch />}
     </Layout>
   );
 }
