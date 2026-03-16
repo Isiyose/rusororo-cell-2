@@ -13,6 +13,8 @@ export function HealthInsurance() {
   const { activeCell } = useCell();
   const [citizens, setCitizens] = useState<any[]>([]);
 
+  const [search, setSearch] = useState('');
+
   useEffect(() => {
     const unsub = onSnapshot(collection(activeCell.db, 'citizens'), (snapshot) => {
       const activeCitizens = snapshot.docs
@@ -33,8 +35,12 @@ export function HealthInsurance() {
     }
   };
 
+  const filtered = citizens.filter(c => 
+    `${c.firstName || ''} ${c.lastName || ''} ${c.nationalId || ''}`.toLowerCase().includes(search.toLowerCase())
+  );
+
   const handleExportExcel = () => {
-    const data = citizens.map(c => ({
+    const data = filtered.map(c => ({
       'Name': `${c.firstName} ${c.lastName}`,
       'National ID': c.nationalId,
       'Isibo': c.isibo,
@@ -47,7 +53,7 @@ export function HealthInsurance() {
     const doc = new jsPDF();
     doc.text(`Health Insurance Report - ${activeCell.name}`, 14, 15);
     
-    const tableData = citizens.map(c => [
+    const tableData = filtered.map(c => [
       `${c.firstName} ${c.lastName}`,
       c.nationalId,
       c.isibo,
@@ -111,7 +117,16 @@ export function HealthInsurance() {
       </div>
 
       <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
-        <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-6">{t('ins_l_t')}</h3>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+          <h3 className="text-xl font-bold text-slate-800 dark:text-white">{t('ins_l_t')}</h3>
+          <input 
+            type="text" 
+            placeholder="Search by Name or ID..." 
+            className="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl w-full md:w-72 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 dark:bg-slate-800 dark:text-white transition-all"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
@@ -123,7 +138,7 @@ export function HealthInsurance() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-              {citizens.map(c => (
+              {filtered.map(c => (
                 <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                   <td className="p-4 font-medium text-slate-800 dark:text-slate-200">{c.firstName} {c.lastName}</td>
                   <td className="p-4 text-slate-600 dark:text-slate-400 font-mono text-sm">{c.nationalId}</td>
@@ -143,7 +158,7 @@ export function HealthInsurance() {
                   </td>
                 </tr>
               ))}
-              {citizens.length === 0 && (
+              {filtered.length === 0 && (
                 <tr><td colSpan={4} className="p-12 text-center text-slate-500 dark:text-slate-400">No citizens found.</td></tr>
               )}
             </tbody>

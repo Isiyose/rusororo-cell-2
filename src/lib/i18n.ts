@@ -83,7 +83,10 @@ export const translations: Record<string, Record<string, string>> = {
     // Population Search
     pop_t: "Population Search", pop_s: "Search and filter residents by role and age.",
     lbl_role: "Filter by Role", lbl_age_range: "Age Range",
-    opt_child: "Children", opt_husband: "Husband (Parent)", opt_wife: "Wife (Spouse)"
+    opt_child: "Children", opt_husband: "Husband (Parent)", opt_wife: "Wife (Spouse)",
+    
+    // Phone Ownership
+    ph_own: "My Own Number", ph_sp: "Husband / Wife's Number", ph_pa: "Parent's Number", ph_fr: "Friend's Number"
   },
   rw: {
     nav_login: "Kwinjira", nav_about: "Abo Turi Bo", nav_contact: "Twandikire",
@@ -169,7 +172,10 @@ export const translations: Record<string, Record<string, string>> = {
     // Population Search
     pop_t: "Gushakisha Abaturage", pop_s: "Shakisha kandi uyungurure abaturage ukurikije imyaka n'inshingano.",
     lbl_role: "Yungurura ku nshingano", lbl_age_range: "Icyiciro cy'imyaka",
-    opt_child: "Abana", opt_husband: "Umugabo", opt_wife: "Umugore"
+    opt_child: "Abana", opt_husband: "Umugabo", opt_wife: "Umugore",
+    
+    // Phone Ownership
+    ph_own: "Numero yanjye", ph_sp: "Numero y'uwo bashakanye", ph_pa: "Numero y'umubyeyi", ph_fr: "Numero y'inshuti"
   },
   fr: {
     nav_login: "Connexion", nav_about: "À propos", nav_contact: "Contact",
@@ -255,6 +261,9 @@ export const translations: Record<string, Record<string, string>> = {
     // Population Search
     pop_t: "Recherche de Population", pop_s: "Recherchez et filtrez les résidents par rôle et par âge.",
     lbl_role: "Filtrer par rôle", lbl_age_range: "Tranche d'âge",
-    opt_child: "Enfants", opt_husband: "Mari (Parent)", opt_wife: "Femme (Conjoint)"
+    opt_child: "Enfants", opt_husband: "Mari (Parent)", opt_wife: "Femme (Conjoint)",
+    
+    // Phone Ownership
+    ph_own: "Mon propre numéro", ph_sp: "Numéro du conjoint", ph_pa: "Numéro du parent", ph_fr: "Numéro d'un ami"
   }
 };

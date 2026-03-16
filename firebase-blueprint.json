@@ -10,6 +10,7 @@
         "middleName": { "type": "string" },
         "nationalId": { "type": "string" },
         "phone": { "type": "string" },
+        "phoneOwnership": { "type": "string", "enum": ["Own", "Spouse", "Parent", "Friend"] },
         "gender": { "type": "string", "enum": ["Male", "Female"] },
         "dob": { "type": "string", "format": "date" },
         "isibo": { "type": "string" },

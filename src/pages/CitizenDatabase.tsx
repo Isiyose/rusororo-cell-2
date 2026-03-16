@@ -136,7 +136,7 @@ export function CitizenDatabase() {
   };
 
   const filtered = citizens.filter(c => {
-    const matchesSearch = `${c.firstName || ''} ${c.lastName || ''} ${c.nationalId || ''}`.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = `${c.firstName || ''} ${c.lastName || ''} ${c.nationalId || ''} ${c.certificateNumber || ''}`.toLowerCase().includes(search.toLowerCase());
     const matchesView = activeView === 'active' ? !c.isArchived : c.isArchived;
     return matchesSearch && matchesView;
   });
@@ -177,7 +177,7 @@ export function CitizenDatabase() {
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             <input 
               type="text" 
-              placeholder="Search by Name or ID..." 
+              placeholder="Search by Name, ID or Certificate..." 
               className="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl w-full md:w-72 focus:outline-none focus:ring-2 focus:ring-primary-500 bg-slate-50 dark:bg-slate-800 dark:text-white transition-all"
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -226,7 +226,14 @@ export function CitizenDatabase() {
                     </button>
                   </td>
                   <td className="p-4 text-slate-600 dark:text-slate-400 font-mono text-sm">{c.nationalId}</td>
-                  <td className="p-4 text-slate-600 dark:text-slate-400">{c.phone}</td>
+                  <td className="p-4 text-slate-600 dark:text-slate-400">
+                    {c.phone}
+                    {c.phoneOwnership && c.phoneOwnership !== 'Own' && (
+                      <span className="block text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">
+                        {t(`ph_${c.phoneOwnership.toLowerCase().substring(0, 2)}`)}
+                      </span>
+                    )}
+                  </td>
                   <td className="p-4">
                     <div className="flex items-center gap-2">
                       {c.hasCertificate ? (
@@ -359,7 +366,13 @@ export function CitizenDatabase() {
               </div>
               <div className="space-y-4">
                 <DetailItem label="National ID" value={viewCitizen.nationalId} />
-                <DetailItem label="Phone Number" value={viewCitizen.phone} />
+                <DetailItem 
+                  label="Phone Number" 
+                  value={viewCitizen.phoneOwnership && viewCitizen.phoneOwnership !== 'Own' 
+                    ? `${viewCitizen.phone} (${t(`ph_${viewCitizen.phoneOwnership.toLowerCase().substring(0, 2)}`)})` 
+                    : viewCitizen.phone
+                  } 
+                />
                 <DetailItem label="Date of Birth" value={viewCitizen.dob} />
                 <DetailItem label="Gender" value={viewCitizen.gender} />
                 <DetailItem label="Marital Status" value={viewCitizen.marital} />

@@ -9,7 +9,7 @@ export function RegistrationForm() {
   const { activeCell } = useCell();
   const [isibos, setIsibos] = useState<any[]>([]);
   const [formData, setFormData] = useState({
-    firstName: '', lastName: '', middleName: '', dob: '', gender: '', nationalId: '', phone: '', isibo: '', housingType: 'Homeowner', marital: 'Single',
+    firstName: '', lastName: '', middleName: '', dob: '', gender: '', nationalId: '', phone: '', phoneOwnership: 'Own', isibo: '', housingType: 'Homeowner', marital: 'Single',
     llName: '', llGender: '', llId: '', llPhone: '',
     spName: '', spGender: '', spId: '', spPhone: '', spDob: '',
     children: [] as { name: string, gender: string, dob: string, livesWithParent: boolean, currentLocation?: string, nationalId?: string, phone?: string }[],
@@ -76,7 +76,7 @@ export function RegistrationForm() {
       });
       alert('Citizen registered successfully!');
       setFormData({ 
-        firstName: '', lastName: '', middleName: '', dob: '', gender: '', nationalId: '', phone: '', isibo: '', housingType: 'Homeowner', marital: 'Single',
+        firstName: '', lastName: '', middleName: '', dob: '', gender: '', nationalId: '', phone: '', phoneOwnership: 'Own', isibo: '', housingType: 'Homeowner', marital: 'Single',
         llName: '', llGender: '', llId: '', llPhone: '',
         spName: '', spGender: '', spId: '', spPhone: '', spDob: '',
         children: [],
@@ -125,7 +125,15 @@ export function RegistrationForm() {
         </div>
         <div>
           <label className="block text-xs font-bold text-blue-500 dark:text-blue-400 uppercase mb-2">{t('lbl_phn')}</label>
-          <input required type="text" maxLength={10} minLength={10} className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 dark:bg-slate-800 dark:text-white" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
+          <div className="flex flex-col gap-2">
+            <input required type="text" maxLength={10} minLength={10} className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50 dark:bg-slate-800 dark:text-white" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
+            <select required className="w-full px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs bg-white dark:bg-slate-800 dark:text-white" value={formData.phoneOwnership} onChange={e => setFormData({...formData, phoneOwnership: e.target.value})}>
+              <option value="Own">{t('ph_own')}</option>
+              <option value="Spouse">{t('ph_sp')}</option>
+              <option value="Parent">{t('ph_pa')}</option>
+              <option value="Friend">{t('ph_fr')}</option>
+            </select>
+          </div>
         </div>
         <div className="md:col-span-2">
           <label className="block text-xs font-bold text-amber-500 dark:text-amber-400 uppercase mb-2">{t('lbl_isn')}</label>

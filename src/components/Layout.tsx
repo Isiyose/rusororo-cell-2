@@ -66,8 +66,8 @@ export function Layout({ children, activeTab, setActiveTab }: { children: React.
     {
       title: 'Main',
       items: [
-        { id: 'home', icon: LayoutDashboard, label: t('sd_dash'), roles: ['superadmin', 'admin'] },
-        { id: 'map', icon: MapIcon, label: t('sd_map'), roles: ['superadmin', 'admin', 'viewer'] },
+        { id: 'home', icon: LayoutDashboard, label: t('sd_dash'), roles: ['superadmin', 'admin', 'viewer'] },
+        { id: 'map', icon: MapIcon, label: t('sd_map'), roles: ['superadmin', 'admin'] },
       ]
     },
     {
@@ -84,7 +84,7 @@ export function Layout({ children, activeTab, setActiveTab }: { children: React.
       title: 'Services',
       items: [
         { id: 'insurance', icon: HeartPulse, label: t('sd_ins'), roles: ['superadmin', 'admin', 'viewer'] },
-        { id: 'umuganda', icon: CheckSquare, label: t('sd_umu'), roles: ['superadmin', 'admin', 'viewer'] },
+        { id: 'umuganda', icon: CheckSquare, label: t('sd_umu'), roles: ['superadmin', 'admin'] },
       ]
     },
     {

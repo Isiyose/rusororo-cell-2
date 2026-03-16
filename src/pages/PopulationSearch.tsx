@@ -50,6 +50,7 @@ export function PopulationSearch() {
         id: citizen.id,
         name: `${citizen.firstName} ${citizen.lastName}`,
         phone: citizen.phone || 'N/A',
+        phoneOwnership: citizen.phoneOwnership || 'Own',
         nationalId: citizen.nationalId || 'N/A',
         isibo: citizen.isibo,
         age: husbandAge,
@@ -268,7 +269,14 @@ export function PopulationSearch() {
                     <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{person.age ?? 'N/A'}</span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{person.phone}</span>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{person.phone}</span>
+                      {person.phoneOwnership && person.phoneOwnership !== 'Own' && (
+                        <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">
+                          {t(`ph_${person.phoneOwnership.toLowerCase().substring(0, 2)}`)}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-6 py-4">
                     <span className="text-sm font-mono text-slate-500 dark:text-slate-400">{person.nationalId}</span>

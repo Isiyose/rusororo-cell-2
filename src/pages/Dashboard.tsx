@@ -231,26 +231,6 @@ export function Dashboard() {
     ]
   };
 
-  const handleDownloadCodeHelp = () => {
-    const content = `HOW TO DOWNLOAD THE SOURCE CODE:
-1. Look at the top-right corner of the AI Studio interface.
-2. Click on the "Settings" (gear icon).
-3. Select "Download ZIP" to get the full project code as a folder.
-4. Alternatively, select "Export to GitHub" to push the code to a repository.
-
-This application is built with React, TypeScript, Tailwind CSS, and Firebase.`;
-    
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'DOWNLOAD_INSTRUCTIONS.txt';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Location Banner */}
@@ -387,62 +367,6 @@ This application is built with React, TypeScript, Tailwind CSS, and Firebase.`;
         </div>
       </div>
 
-      {/* System Help & Support */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-8 opacity-10">
-            <HelpCircle size={120} />
-          </div>
-          <div className="relative z-10">
-            <h3 className="text-2xl font-bold mb-4 flex items-center gap-3">
-              <Info className="text-blue-400" />
-              System Support & Help
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div>
-                <h4 className="font-bold text-blue-400 mb-2 uppercase text-xs tracking-widest">Map Accuracy</h4>
-                <p className="text-sm text-slate-300 leading-relaxed mb-4">
-                  To improve map accuracy, use the <strong>"Locate Me"</strong> button on the Map View to find your exact GPS coordinates. You can also click anywhere on the map to see the precise Latitude and Longitude.
-                </p>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Use these coordinates when registering Isibos or updating household locations for the most accurate visualization.
-                </p>
-              </div>
-              <div>
-                <h4 className="font-bold text-emerald-400 mb-2 uppercase text-xs tracking-widest">Download Source Code</h4>
-                <p className="text-sm text-slate-300 leading-relaxed mb-4">
-                  Need to download the full application code as a folder? Use the button below to get instructions on how to export the project from AI Studio.
-                </p>
-                <button 
-                  onClick={handleDownloadCodeHelp}
-                  className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 px-6 py-3 rounded-2xl transition-all font-bold text-sm"
-                >
-                  <Download size={18} />
-                  Download Code Instructions
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h3 className="font-bold text-slate-800 dark:text-white mb-4">Quick Links</h3>
-          <div className="space-y-3">
-            <a href="/map" className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors group">
-              <span className="text-sm font-bold text-slate-600 dark:text-slate-400 group-hover:text-blue-600">Open Map View</span>
-              <TrendingUp size={16} className="text-slate-300" />
-            </a>
-            <a href="/citizens" className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors group">
-              <span className="text-sm font-bold text-slate-600 dark:text-slate-400 group-hover:text-emerald-600">Citizen Database</span>
-              <TrendingUp size={16} className="text-slate-300" />
-            </a>
-            <a href="/isibos" className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors group">
-              <span className="text-sm font-bold text-slate-600 dark:text-slate-400 group-hover:text-purple-600">Manage Isibos</span>
-              <TrendingUp size={16} className="text-slate-300" />
-            </a>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
